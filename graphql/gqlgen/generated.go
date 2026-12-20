@@ -8,6 +8,28 @@ import (
 	"github.com/Khan/genqlient/graphql"
 )
 
+// GetPublicUserByChallengeResponse is returned by GetPublicUserByChallenge on success.
+type GetPublicUserByChallengeResponse struct {
+	// fetch data from the table: "user_public_view"
+	User_public_view []GetPublicUserByChallengeUser_public_view `json:"user_public_view"`
+}
+
+// GetUser_public_view returns GetPublicUserByChallengeResponse.User_public_view, and is useful for accessing the field via an interface.
+func (v *GetPublicUserByChallengeResponse) GetUser_public_view() []GetPublicUserByChallengeUser_public_view {
+	return v.User_public_view
+}
+
+// GetPublicUserByChallengeUser_public_view includes the requested fields of the GraphQL type user_public_view.
+// The GraphQL type's documentation follows.
+//
+// columns and relationships of "user_public_view"
+type GetPublicUserByChallengeUser_public_view struct {
+	GiteaId int `json:"giteaId"`
+}
+
+// GetGiteaId returns GetPublicUserByChallengeUser_public_view.GiteaId, and is useful for accessing the field via an interface.
+func (v *GetPublicUserByChallengeUser_public_view) GetGiteaId() int { return v.GiteaId }
+
 // GetPublicUserPublicUserUser_public_view includes the requested fields of the GraphQL type user_public_view.
 // The GraphQL type's documentation follows.
 //
@@ -88,6 +110,14 @@ func (v *GetPublicUserResponse) GetPublicUser() []GetPublicUserPublicUserUser_pu
 	return v.PublicUser
 }
 
+// __GetPublicUserByChallengeInput is used internally by genqlient
+type __GetPublicUserByChallengeInput struct {
+	Challenge string `json:"challenge"`
+}
+
+// GetChallenge returns __GetPublicUserByChallengeInput.Challenge, and is useful for accessing the field via an interface.
+func (v *__GetPublicUserByChallengeInput) GetChallenge() string { return v.Challenge }
+
 // __GetPublicUserInput is used internally by genqlient
 type __GetPublicUserInput struct {
 	GithubId int `json:"githubId"`
@@ -130,6 +160,40 @@ func GetPublicUser(
 	}
 
 	data_ = &GetPublicUserResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by GetPublicUserByChallenge.
+const GetPublicUserByChallenge_Operation = `
+query GetPublicUserByChallenge ($challenge: String!) {
+	user_public_view(where: {profile:{_contains:{libraone:{challenge:$challenge}}}}) {
+		giteaId: githubId
+	}
+}
+`
+
+func GetPublicUserByChallenge(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	challenge string,
+) (data_ *GetPublicUserByChallengeResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetPublicUserByChallenge",
+		Query:  GetPublicUserByChallenge_Operation,
+		Variables: &__GetPublicUserByChallengeInput{
+			Challenge: challenge,
+		},
+	}
+
+	data_ = &GetPublicUserByChallengeResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

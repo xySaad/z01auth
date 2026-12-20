@@ -1,0 +1,7 @@
+query GetPublicUserByChallenge($challenge: String!) {
+  user_public_view(
+    where: { profile: { _contains: { libraone: { challenge: $challenge } } } }
+  ) {
+    giteaId: githubId
+  }
+}
